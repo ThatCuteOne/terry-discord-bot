@@ -3,18 +3,17 @@ import logging
 import os
 
 import discord
-from discord.ext import commands
 from dotenv import load_dotenv
 
-logger = logging.getLogger("Terry Bot")
-logging.basicConfig(level=logging.INFO,format='[%(asctime)s] [%(name)s/%(levelname)s] %(message)s',datefmt='%H:%M:%S')
+from core import TerryBot
 
 load_dotenv()
 
 token = os.getenv('TOKEN')
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(intents=intents)
+
+bot = TerryBot(intents=intents)
 
 
 cogs = ['cogs.quote','cogs.messages','cogs.fun','cogs.settings','cogs.servers.cog']
@@ -36,6 +35,7 @@ async def setup_hook():
 
 @bot.listen
 async def on_ready():
+    logger = bot.log
     logger.info(f"Logged in as a bot {bot.user}")
     logger.info(f"Commands registered: {[cmd.name for cmd in bot.application_commands]}")
     logger.info(f"All cogs loaded: {list(bot.cogs.keys())}")

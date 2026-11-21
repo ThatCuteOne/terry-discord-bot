@@ -1,15 +1,18 @@
 import io
+import logging
 import random
 from pathlib import Path
 
 import aiohttp
 import discord
-from discord import File
+from discord import File, HTTPException, NotFound, User
 from discord.ext import commands
-from discord.ext.commands import Bot
 from PIL import Image, ImageDraw, ImageFont
 
 from cogs.settings import SettingsCog
+from core import TerryBot
+
+logger = logging.getLogger("Quote")
 
 
 async def render_image(quote,quoter):
@@ -89,8 +92,8 @@ async def get_random_image():
             raise Exception(f"Failed to download image: {response.status}")
 
 class QuoteCog(commands.Cog):
-    def __init__(self,bot:Bot):
-          self.bot = bot
+    def __init__(self,bot:TerryBot):
+          self.bot:TerryBot = bot
 
 
     async def is_channel_allowed(self,ctx:discord.ApplicationContext):
@@ -102,20 +105,9 @@ class QuoteCog(commands.Cog):
                  await ctx.respond(f"{ctx.interaction.user.mention} quoting is only allowed in <#{config.quote_channel}>",ephemeral=True)
                  return False
             return True
-            
 
-         
-    @discord.slash_command(name="quote_user", description="Quote a User")
-    async def quote_user(
-                self,
-                ctx: discord.ApplicationContext,
-                quote:str,
-                quoter:discord.Member
-            ):
-            if not await self.is_channel_allowed(ctx): return
 
-            file = File(await render_image(quote,quoter.display_name),"meow.png")
-            await ctx.respond(f"{quoter.mention}", allowed_mentions=discord.AllowedMentions(users=True),file=file)
+
     @discord.slash_command(name="quote", description="Quote Anything or Anyone")
     async def quote(
                 self,
@@ -125,8 +117,26 @@ class QuoteCog(commands.Cog):
             ):
             if not await self.is_channel_allowed(ctx): return
 
+            user:User = None
+            quoter = quoter.strip()
+            if quoter.startswith("<@") and quoter.endswith(">"):
+                 qid:str = quoter[2:-1:1]
+                 try:
+                      qid_int = int(qid)
+                      user = await self.bot.fetch_user(qid_int)
+                      if user is not None:
+                           quoter = user.display_name
+                    
+                 except (ValueError, NotFound, HTTPException) as e:
+                      logger.warning(e)
+
             file = File(await render_image(quote,quoter),"meow.png")
-            await ctx.respond(file=file)
+
+            if user is None:
+                await ctx.respond(file=file)
+            else:
+                await ctx.respond(f"{user.mention}", allowed_mentions=discord.AllowedMentions(users=True),file=file)
+
     @discord.slash_command(name="quote_response", description="Quote Anything or Anyone")
     async def quote_response(
                 self,
@@ -140,5 +150,5 @@ class QuoteCog(commands.Cog):
             file = File(await render_dual_image(promt,promter,response,responder),"meow.png")
             await ctx.respond(file=file)
 
-def setup(bot:Bot):
+def setup(bot:TerryBot):
      bot.add_cog(QuoteCog(bot))
