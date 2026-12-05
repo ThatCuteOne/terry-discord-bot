@@ -1,6 +1,6 @@
 import random
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import discord
 from discord.ext import commands
@@ -11,20 +11,25 @@ class MessageInteraction:
         self.text = text
         self.reply = reply
         self.cooldown = cooldown
-        self.last_used = None
+        self.last_used = {}
 
-    def is_on_cooldown(self) -> bool:
-        if self.last_used is None: return False
-        time_since_last = datetime.now(timezone.utc) - self.last_used
+    def is_on_cooldown(self,message:discord.message.Message) -> bool:
+        guild_id = message.guild.id
+        time = self.last_used.get(guild_id)
+        if time is None: return False
+        time_since_last = datetime.now(UTC) - time
         return not time_since_last > self.cooldown
 
     async def trigger(self,message:discord.message.Message):
-        if self.is_on_cooldown(): return
-        self.last_used = datetime.now(datetime.timezone.utc)
+        if self.is_on_cooldown(message): return
+        await self.set_cooldown(message.guild.id)
         if self.reply:
             await message.reply(self.text)
         else:
             await message.channel.send(self.text)
+    async def set_cooldown(self,guildId):
+        self.last_used[guildId] = datetime.now(UTC)
+
 class ReactionInteraction:
     def __init__(self,reactions:list):
         self.reactions = reactions
