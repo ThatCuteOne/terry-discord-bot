@@ -34,7 +34,8 @@ class ReactionInteraction:
     def __init__(self,reactions:list):
         self.reactions = reactions
     async def trigger(self,message:discord.message.Message):
-        for r in self.reactions:
+        reactions = self.reactions() if callable(self.reactions) else self.reactions
+        for r in reactions:
             await message.add_reaction(r)
 
 
@@ -49,11 +50,17 @@ class MessageFilter(commands.Cog):
         self.bot = bot
 
         # register pattern interactions
-        self.register_pattern(r't+e+r+r+y+n+a+l+d+', ReactionInteraction(["6️⃣","7️⃣"]))
-        self.register_pattern(r't+e+r+r+y+|t+e+r+r+i+', ReactionInteraction(random.choice(["👋","👀","😸"])))
+        self.register_pattern(r't+e+r+r+y+n+a+l+d+|6+7', ReactionInteraction(["6️⃣","7️⃣"]))
+        self.register_pattern(r't+e+r+r+y+|t+e+r+r+i+', ReactionInteraction(
+                lambda: [random.choice(["👋","👀","😸"])]
+            )
+        )
         self.register_pattern(r'u+n+i+v+e+r+s+e+', MessageInteraction("NOM NOM NOM"))
         self.register_pattern(r'm+e+o+w+|m+r+p+', MessageInteraction("Oliver? 👀",True,timedelta(minutes=1))),
-        self.register_pattern(r'o+l+i+v+e+r+', ReactionInteraction(random.choice(["😘","❤️","❤️‍🩹"])))
+        self.register_pattern(r'o+l+i+v+e+r+', ReactionInteraction(
+                lambda : [random.choice(["😘","❤️","❤️‍🩹"])]
+            )
+        )
         self.register_pattern(r'b+l+u+b', ReactionInteraction(["🐙"]))
     
     @commands.Cog.listener()
