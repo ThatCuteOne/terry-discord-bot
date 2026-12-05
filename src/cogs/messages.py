@@ -50,7 +50,7 @@ class MessageFilter(commands.Cog):
         self.bot = bot
 
         # register pattern interactions
-        self.register_pattern(r't+e+r+r+y+n+a+l+d+|6+7', ReactionInteraction(["6️⃣","7️⃣"]))
+        self.register_pattern(r't+e+r+r+y+n+a+l+d+|6*7', ReactionInteraction(["6️⃣","7️⃣"]))
         self.register_pattern(r't+e+r+r+y+|t+e+r+r+i+', ReactionInteraction(
                 lambda: [random.choice(["👋","👀","😸"])]
             )
