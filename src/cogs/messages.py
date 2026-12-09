@@ -51,10 +51,16 @@ class MessageFilter(commands.Cog):
 
         # register pattern interactions
         self.register_pattern(r't+e+r+r+y+n+a+l+d+|^.*(6|six).*(7|seven).*$', ReactionInteraction(["6️⃣","7️⃣"]))
+        self.register_pattern(r'^.*(4|fourty).*(2|two).*$', ReactionInteraction(
+            lambda: random.choice([["❌","6️⃣","7️⃣"],["4️⃣","2️⃣"]])
+        )
+                              
+        )
         self.register_pattern(r't+e+r+r+y+|t+e+r+r+i+', ReactionInteraction(
                 lambda: [random.choice(["👋","👀","😸"])]
             )
         )
+        self.register_pattern(r'test', ReactionInteraction([":skull:"]))
         self.register_pattern(r'(?i)sharp\s?low', ReactionInteraction(["🫃"]))
         self.register_pattern(r'u+n+i+v+e+r+s+e+', MessageInteraction("NOM NOM NOM"))
         self.register_pattern(r'm+e+o+w+|m+r+p+', MessageInteraction("Oliver? 👀",True,timedelta(minutes=1))),
