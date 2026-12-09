@@ -55,6 +55,7 @@ class MessageFilter(commands.Cog):
                 lambda: [random.choice(["👋","👀","😸"])]
             )
         )
+        self.register_pattern(r'(?i)sharp\s?low', ReactionInteraction(["🫃"]))
         self.register_pattern(r'u+n+i+v+e+r+s+e+', MessageInteraction("NOM NOM NOM"))
         self.register_pattern(r'm+e+o+w+|m+r+p+', MessageInteraction("Oliver? 👀",True,timedelta(minutes=1))),
         self.register_pattern(r'o+l+i+v+e+r+', ReactionInteraction(
